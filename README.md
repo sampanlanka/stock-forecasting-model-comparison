@@ -1,75 +1,120 @@
-# Stock Price Forecasting: Model Comparison Across Volatility Conditions
+# Comparative Study of Price Forecasting Across Assets with Different Volatilities
 
-**Machine Learning Final Project · Fall 2026 · Wright State University**  
-**Current stage:** Initial dataset review and project planning. Model implementation has not yet begun.
+**Machine Learning Final Project · Fall 2026 · Wright State University**
 
-## What are we investigating?
+**Project status:** Completed
 
-Our goal is to **predict the next trading day's closing price** and compare whether different forecasting approaches perform consistently across assets with different historical volatility. We want to understand when more complex models help, when simpler models are competitive, and whether improved accuracy justifies additional complexity.
+## What did we investigate?
 
-Volatility is **a characteristic we will analyze**, not the primary value we are trying to predict.
+Our goal was to predict the next trading day's closing price and understand how different forecasting approaches perform across assets with different levels of historical volatility.
 
-## Our initial datasets
+We examined whether more complex models provide better predictions, how consistently the models perform under changing market conditions, and whether their improvements over a simple baseline are meaningful.
 
-| Asset | Ticker | Annualized historical volatility* |
-| --- | --- | ---: |
-| SPDR S&P 500 ETF Trust (S&P 500-tracking ETF) | `SPY` | 18.01% |
-| Amazon | `AMZN` | 33.17% |
-| Tesla | `TSLA` | 59.59% |
+Volatility was considered a characteristic of the assets rather than the primary prediction target.
 
-We selected these instruments because they show relatively lower, moderate, and higher volatility **within our initial sample**. This does not mean that higher-volatility stocks are necessarily harder to predict or automatically require more complex models—that is part of what we want to investigate.
+## Datasets
 
-The first historical quote exports, obtained from Nasdaq, contain **2,512 daily observations per asset**, covering **October 13, 2016–October 12, 2026**. Fields are `Date`, `Close/Last`, `Volume`, `Open`, `High`, and `Low`.
+| Asset | Ticker | Annualized Historical Volatility |
+|---|---|---:|
+| SPDR S&P 500 ETF Trust | SPY | 18.01% |
+| Amazon | AMZN | 33.17% |
+| Tesla | TSLA | 59.59% |
 
-Our preliminary review involved converting text-formatted prices to numbers, sorting trading dates chronologically, and checking for missing/duplicate records. We found **no duplicate dates** and **one missing SPY Volume entry (April 20, 2026)**. That trading date was excluded from all three preliminary cleaned files, leaving **2,511 rows per asset**.
+These assets were selected to represent relatively low, moderate, and high volatility within our historical sample.
 
-*Volatility was estimated from the original closing-price series using daily simple percentage returns. We calculated the sample standard deviation of daily returns and multiplied by √252 to annualize it. Historical price-adjustment conventions still need verification.*
+The historical data was obtained from Nasdaq and contained 2,512 daily trading observations per asset, covering October 13, 2016, to October 12, 2026.
 
-**Data access note:** The original downloads came from [Nasdaq](https://www.nasdaq.com). We have not established permission to redistribute these files or use them for ML model development, so **the CSVs are not being published in this public repository**. We will resolve the data permissions or use an appropriately licensed source before training; any changes to the data will be documented.
+The available attributes were Date, Close/Last, Volume, Open, High, and Low.
 
-## Planned models and team responsibilities
+During preprocessing, we converted numerical attributes, sorted observations chronologically, and checked for missing values and duplicates. No duplicate dates were found, but one missing volume entry was identified in SPY.
 
-| Team member | Starting dataset | Model |
-| --- | --- | --- |
-| Sanathan | SPY | **ARIMA** — statistical time-series model |
-| Vivek | AMZN | **LSTM** — recurrent neural network |
-| Sampan | TSLA | **GRU** — recurrent neural network |
+Annualized volatility was calculated using the standard deviation of daily percentage returns multiplied by the square root of 252.
 
-Each member will first develop their assigned model. Then **each model will be trained and evaluated separately on all three assets** for a fair comparison. The initial assignments do not imply that one model is best for a particular stock.
+## Models and Team Responsibilities
 
-We **may** explore an **ARIMA–LSTM hybrid** that uses a neural network to correct statistical forecasting errors. A **volatility-aware hybrid adjustment** is another possible extension. Both depend on time, implementation difficulty, early results, and professor feedback; neither is a required deliverable at this stage.
+| Team Member | Starting Asset | Model |
+|---|---|---|
+| Sanathan Goud Pantula | SPY | ARIMA |
+| Vivek Chinthakindi | AMZN | LSTM |
+| Sai Sampan Patrudu Lanka | TSLA | GRU |
 
-## How we plan to evaluate the models
+Each model was initially developed on its assigned asset and later extended to the remaining two assets.
 
-- **Target:** Next-day closing price, with daily returns used only for secondary analysis.
-- **Proposed chronological split:** 70% training, 10% validation, 20% final test; no shuffling.
-- **Metrics:** MAE and RMSE, alongside a **previous-day-close baseline**.
-- **Additional questions:** How do errors change with volatility, and does model complexity provide a meaningful benefit?
+An ARIMA–LSTM hybrid was also developed by Sampan to investigate whether historical ARIMA prediction errors could improve neural network predictions.
 
-To avoid data leakage, the final test period will remain untouched during model selection, and learned preprocessing parameters will be fitted using training data only.
+In total, twelve asset-specific model configurations were developed and evaluated.
 
-## Project progress
+## Evaluation Approach
 
-- [x] Define the initial forecasting question and select three contrasting assets.
-- [x] Perform preliminary data cleaning and calculate volatility estimates.
-- [ ] Resolve data permissions, verify price adjustments, and finalize the data source.
-- [ ] Agree on common splits and evaluation procedures.
-- [ ] Implement and compare ARIMA, LSTM, and GRU across all three assets.
-- [ ] Analyze results; explore hybrid extensions if feasible.
-- [ ] Document findings and finalize the report.
+- **Target:** Next trading day's closing price.
+- **Baseline:** Naive persistence (previous day's closing price).
+- **Data split:** Approximately 70% training, 10% validation, and 20% testing in chronological order.
+- **Error metrics:** MAE, RMSE, and MAPE.
+- **Relative performance:** MAE skill against naive persistence.
 
-## Repository structure (to be built as needed)
+Predictions were matched by date across all four forecasting approaches to ensure a fair comparison within each asset.
 
-```text
-├── README.md       # Overview and progress (this file)
-├── data/           # Data source/access notes; licensed data only
-├── notebooks/      # EDA and individual model experiments
-├── src/            # Reusable scripts and model implementations
-├── experiments/    # Experiment settings and results
-├── results/        # Figures and comparison tables
-└── docs/           # Detailed methods and decisions, when needed
-```
+Apart from overall forecasting accuracy, we examined:
 
-This README will evolve as the project progresses. **Proposed methods are not completed results**, and our scope may change with research findings or faculty feedback.
+- Validation and test performance
+- Forecasting consistency over time
+- Model complexity
+- Performance under different volatility conditions
+- Feature and model component contributions
+- Prediction direction and error behavior
+- Common forecasting failures
 
-*Educational research project; not financial or investment advice.*
+## What did we discover?
+
+### Overall Performance
+
+GRU achieved the lowest MAE for SPY, while the ARIMA–LSTM hybrid performed best for Amazon. None of the developed models outperformed naive persistence for Tesla.
+
+### Reliability of Forecasting Improvements
+
+Eleven configurations outperformed the baseline during validation, but only four did so during testing. The largest test improvement was approximately 0.51%.
+
+Greater model complexity did not consistently provide better predictions.
+
+### Effect of Volatility
+
+Percentage errors were generally higher for assets with greater volatility. However, performance relative to the baseline did not follow the same pattern across all models and assets.
+
+### Shared Prediction Failures
+
+Despite their different architectures, the models shared approximately 59–72% of their worst-error dates. Their predictions also differed in terms of price direction and tendency to overestimate or underestimate closing prices.
+
+These findings suggest that forecasting accuracy alone may not be sufficient to determine the suitability of a model.
+
+## Tools and Libraries
+
+- Python
+- Jupyter Notebook
+- NumPy and Pandas
+- Statsmodels
+- TensorFlow/Keras
+- PyTorch
+- Scikit-learn
+- Matplotlib
+
+## Project Progress
+
+- [x] Dataset selection and exploratory data analysis
+- [x] Data preprocessing and volatility analysis
+- [x] ARIMA development across all three assets
+- [x] LSTM development across all three assets
+- [x] GRU development across all three assets
+- [x] ARIMA–LSTM hybrid development
+- [x] Comparative evaluation and analysis
+- [x] Research findings and documentation
+- [x] Final report preparation
+
+## Data Source
+
+Historical market data was obtained from [Nasdaq Historical Quotes](https://www.nasdaq.com/).
+
+Original market data remains subject to the provider's applicable terms and conditions.
+
+---
+
+*Educational research project. Not financial or investment advice.*
